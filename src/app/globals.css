@@ -1,26 +1,112 @@
 @import "tailwindcss";
 
+/* ——— Light (por defecto) ——— */
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0f172a;
+  color-scheme: light;
+
+  /* superficies */
+  --surface: #ffffff;
+  --muted-surface: #f8fafc;
+  --border-color: #e2e8f0;
+  --muted-text: #64748b;
+
+  /* header y CTAs (paleta de la imagen) */
+  --hero-bg: #2a363b;        /* carbón para el header */
+  --cta-bg: #99b898;         /* verde para Nuevo/Confirmar/Editar */
+  --cta-bg-hover: #8aae9a;
 }
 
 @theme inline {
+  /* puente con Tailwind v4 */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
+  /* tipografías (next/font) */
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* semánticos desde la paleta */
+  --color-success-50:  #eaf2ed;
+  --color-success-500: #8fb091;
+  --color-success-600: #99b898; /* verde principal */
+
+  --color-warning-50:  #fff1e6;
+  --color-warning-500: #ff9c93;
+  --color-warning-600: #ff847c; /* “volver / alerta” */
+
+  --color-danger-50:   #fbe3e8;
+  --color-danger-500:  #f06a7a;
+  --color-danger-600:  #e84a5f; /* eliminar / cancelar */
+
+  --color-accent-50:   #fecea833; /* peach translúcido */
+
+  /* primarios azules (para links, etc) */
+  --color-primary-100: #e6f0ff;
+  --color-primary-200: #dbeafe;
+  --color-primary-300: #93c5fd;
+  --color-primary-400: #60a5fa;
+  --color-primary-500: #3b82f6;
+  --color-primary-600: #2563eb;
+
+  --color-brand: var(--color-success-600);
+  --color-neutral-50:  #f8fafc;
+  --color-neutral-100: #f1f5f9;
+  --color-neutral-200: #e2e8f0;
+  --color-neutral-500: #64748b;
+
+  --color-ring: var(--color-brand);
+
+  /* opcional: por si quieres usar el degradado en otro lado */
+  --gradient-hero: linear-gradient(180deg, #99b898 0%, #fecea8 45%, #ff847c 100%);
+
+  --shadow-card: 0 1px 2px rgba(2, 6, 23, 0.06), 0 1px 3px rgba(2, 6, 23, 0.1);
+  --radius-md: 0.5rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ——— Dark (controlado por clase .dark en <html>) ——— */
+html.dark {
+  --background: #2a363b;
+  --foreground: #e5e7eb;
+  color-scheme: dark;
+
+  --surface: #2a363b;
+  --muted-surface: #233036;
+  --border-color: #3a4a53;
+  --muted-text: #94a3b8;
+
+  /* mantiene coherencia del header/CTA en dark */
+  --hero-bg: #2a363b;
+  --cta-bg: #99b898;
+  --cta-bg-hover: #8aae9a;
+
+  /* fondos suaves para badgets en dark */
+  --color-success-50: #2f3e38;
+  --color-warning-50: #3f2f2b;
+  --color-danger-50:  #402127;
+
+  --color-ring: var(--color-brand);
+
+  /* opcional */
+  --gradient-hero: linear-gradient(180deg, #99b898 0%, #ff847c 70%, #e84a5f 100%);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
+
+/* headings con display si existe */
+h1, h2, h3 {
+  font-family: var(--font-display, var(--font-sans));
+  letter-spacing: .3px;
+}
+
+/* utilidad */
+.font-display { font-family: var(--font-display, var(--font-sans)); }
+
+/* pulido */
+::selection { background: var(--color-success-500); color: #fff; }
+* { border-color: var(--border-color); }
