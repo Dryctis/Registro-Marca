@@ -15,28 +15,35 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
-        
         <script
           dangerouslySetInnerHTML={{
             __html: `
-(function () {
-  try {
-    var saved = localStorage.getItem('theme'); // 'light' | 'dark' | null
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var useDark = saved ? (saved === 'dark') : prefersDark;
-
-    var html = document.documentElement;
-    //  Controlamos ÚNICAMENTE la clase 'dark' en <html>
-    html.classList.toggle('dark', useDark);
-    // Ayuda a formularios nativos/scrollbars
-    html.style.colorScheme = useDark ? 'dark' : 'light';
-  } catch (_) {}
-})();
-`,
+                  (function () {
+                    try {
+                      var saved = localStorage.getItem('theme');
+                      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                      var useDark = saved ? (saved === 'dark') : prefersDark;
+                      var html = document.documentElement;
+                      html.classList.toggle('dark', useDark);
+                      html.style.colorScheme = useDark ? 'dark' : 'light';
+                    } catch (_) {}
+                  })();
+              `,
           }}
         />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} ${russoOne.variable} antialiased`}>
+      <body
+        className={[
+          geistSans.variable,
+          geistMono.variable,
+          russoOne.variable,
+          "antialiased",
+          "min-h-screen",
+          "bg-[var(--muted-surface)]",
+          "text-[var(--foreground)]",
+          "transition-colors duration-200",
+        ].join(" ")}
+      >
         {children}
       </body>
     </html>
