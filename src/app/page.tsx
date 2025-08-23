@@ -18,7 +18,7 @@ function toNumberId(id: BrandId): number {
 export default function Home() {
   const [items, setItems] = useState<Brand[]>([]);
   const [total, setTotal] = useState(0);
-  const [limit, setLimit] = useState(14);
+  const [limit, setLimit] = useState(5);
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
