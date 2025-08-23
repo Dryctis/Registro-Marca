@@ -1,19 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { listBrands, deleteBrand } from "@/lib/api";
+import type { Brand } from "@/lib/api";
 import BrandListView from "@/components/brands/BrandListView";
 import ClickSpark from "@/components/click-spark";
 import GlassPanel from "@/components/GlassPanel";
 
 type BrandId = number | string;
-
-type Brand = {
-  id: BrandId;
-  brand_name: string;
-  owner_name: string;
-  status: string;
-};
 
 function toNumberId(id: BrandId): number {
   const n = typeof id === "string" ? Number(id) : id;
@@ -24,33 +18,34 @@ function toNumberId(id: BrandId): number {
 export default function Home() {
   const [items, setItems] = useState<Brand[]>([]);
   const [total, setTotal] = useState(0);
-  const [limit, setLimit] = useState(14);        
+  const [limit, setLimit] = useState(14);
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
 
-  async function load(nextOffset = 0, q = search, pageSize = limit) {
-    setLoading(true);
-    try {
-      const d = await listBrands({ limit: pageSize, offset: nextOffset, search: q });
-      setItems(d.items as Brand[]);
-      setTotal(d.total);
-      setOffset(d.offset);
-    } finally {
-      setLoading(false);
-    }
-  }
+  const load = useCallback(
+    async (nextOffset = 0) => {
+      setLoading(true);
+      try {
+        const d = await listBrands({ limit, offset: nextOffset, search });
+        setItems(d.items);
+        setTotal(d.total);
+        setOffset(d.offset);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [limit, search]
+  );
 
   useEffect(() => {
     load(0);
-   
-  }, []);
+  }, [load]);
 
   useEffect(() => {
-    const t = setTimeout(() => load(0, search, limit), 400); 
+    const t = setTimeout(() => load(0), 400);
     return () => clearTimeout(t);
-    
-  }, [search, limit]);
+  }, [load]);
 
   const onPrev = () => load(Math.max(0, offset - limit));
   const onNext = () => {
@@ -89,7 +84,7 @@ export default function Home() {
           onNext={onNext}
           onDelete={onDelete}
           onChangePageSize={setLimit}
-                  />
+        />
       </GlassPanel>
     </ClickSpark>
   );

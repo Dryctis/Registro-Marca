@@ -1,6 +1,8 @@
+// src/lib/api.ts
 export const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
-export type BrandStatus = "Pendiente" | "Activa" | "Suspendida" | "Cancelada";
+// Si quieres ser estricto, define un union. Para evitar roces con el back, usa string:
+export type BrandStatus = string;
 
 export interface Brand {
   id: number;
@@ -46,13 +48,18 @@ const handleResponse = async <T>(res: Response): Promise<T> => {
 };
 
 export async function listBrands(
-  { limit = 20, offset = 0, search = "" }: { limit?: number; offset?: number; search?: string } = {}
+  {
+    limit = 20,
+    offset = 0,
+    search = "",
+  }: { limit?: number; offset?: number; search?: string } = {}
 ): Promise<BrandListResponse> {
   const qs = new URLSearchParams({
     limit: String(Math.max(1, Math.min(100, limit))),
     offset: String(Math.max(0, offset)),
     ...(search.trim() ? { search: search.trim() } : {}),
   });
+
   const res = await fetch(`${API}/api/brands?${qs.toString()}`, {
     cache: "no-store",
     headers: { Accept: "application/json" },
