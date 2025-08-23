@@ -1,10 +1,23 @@
 // src/lib/api.ts
 
-// 1) Saneamos el BASE_URL para quitar barras finales
-const RAW_API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-export const API = RAW_API.replace(/\/+$/, "");
+// — Normalizador robusto del base URL —
+// - Quita espacios
+// - Remueve barras iniciales (evita "/dominio.com" → ruta relativa)
+// - Agrega "https://" si falta esquema
+// - Remueve barras finales
+function normalizeApiBase(raw: string): string {
+  const t = (raw ?? "").trim();
+  if (!t) return "http://localhost:8000";
+  const noLeadingSlash = t.replace(/^\/+/, "");         // <-- arregla tu caso
+  const withScheme = /^https?:\/\//i.test(noLeadingSlash)
+    ? noLeadingSlash
+    : `https://${noLeadingSlash}`;
+  return withScheme.replace(/\/+$/, "");
+}
 
-// 2) Tipos
+export const API = normalizeApiBase(process.env.NEXT_PUBLIC_API_URL || "");
+
+// Tipos
 export type BrandStatus = string;
 
 export interface Brand {
@@ -36,7 +49,7 @@ export interface BrandUpdate {
   status?: BrandStatus;
 }
 
-// 3) Helper de respuesta
+// Helper de respuesta
 const handleResponse = async <T>(res: Response): Promise<T> => {
   if (!res.ok) {
     const text = await res.text();
@@ -51,7 +64,7 @@ const handleResponse = async <T>(res: Response): Promise<T> => {
   return (await res.json()) as T;
 };
 
-// 4) API calls
+// API calls
 export async function listBrands(
   { limit = 20, offset = 0, search = "" }: { limit?: number; offset?: number; search?: string } = {}
 ): Promise<BrandListResponse> {
