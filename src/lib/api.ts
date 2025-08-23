@@ -1,7 +1,10 @@
 // src/lib/api.ts
-export const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
-// Si quieres ser estricto, define un union. Para evitar roces con el back, usa string:
+// 1) Saneamos el BASE_URL para quitar barras finales
+const RAW_API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+export const API = RAW_API.replace(/\/+$/, "");
+
+// 2) Tipos
 export type BrandStatus = string;
 
 export interface Brand {
@@ -9,7 +12,7 @@ export interface Brand {
   brand_name: string;
   owner_name: string;
   status: BrandStatus;
-  created_at: string;
+  created_at?: string;
   updated_at?: string;
 }
 
@@ -33,6 +36,7 @@ export interface BrandUpdate {
   status?: BrandStatus;
 }
 
+// 3) Helper de respuesta
 const handleResponse = async <T>(res: Response): Promise<T> => {
   if (!res.ok) {
     const text = await res.text();
@@ -47,12 +51,9 @@ const handleResponse = async <T>(res: Response): Promise<T> => {
   return (await res.json()) as T;
 };
 
+// 4) API calls
 export async function listBrands(
-  {
-    limit = 20,
-    offset = 0,
-    search = "",
-  }: { limit?: number; offset?: number; search?: string } = {}
+  { limit = 20, offset = 0, search = "" }: { limit?: number; offset?: number; search?: string } = {}
 ): Promise<BrandListResponse> {
   const qs = new URLSearchParams({
     limit: String(Math.max(1, Math.min(100, limit))),
@@ -70,7 +71,10 @@ export async function listBrands(
 export async function createBrand(b: BrandCreate): Promise<Brand> {
   const res = await fetch(`${API}/api/brands`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
     body: JSON.stringify(b),
   });
   return handleResponse<Brand>(res);
@@ -90,7 +94,10 @@ export async function updateBrand(id: number, patch: BrandUpdate): Promise<Brand
   );
   const res = await fetch(`${API}/api/brands/${id}`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
     body: JSON.stringify(clean),
   });
   return handleResponse<Brand>(res);
